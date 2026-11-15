@@ -8,10 +8,128 @@
     <artifactId>FolderCacher</artifactId>
     <version>1.0-SNAPSHOT</version>
 
+    <!-- Single-module desktop build: backend, AtlasUI/JavaFX view and the tests
+         all live in src/main/java and src/test/java. -->
     <properties>
-        <maven.compiler.source>26</maven.compiler.source>
-        <maven.compiler.target>26</maven.compiler.target>
+        <!-- Compiles and runs on JDK 26; the build needs a matching toolchain.
+             UTF-8 is pinned so non-ASCII literals do not depend on the platform
+             default encoding of the machine running the build. -->
+        <maven.compiler.release>26</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <!-- Single source of truth for the entry point: exec-maven-plugin and the
+             maven-jar-plugin manifest both read this property, so mvn exec:java,
+             the packaged JAR and the IDE cannot drift to different classes. Change
+             the class name here and nowhere else. -->
+        <exec.mainClass>org.foldercacher.Main</exec.mainClass>
     </properties>
+
+    <dependencies>
+        <!-- Same JSON implementation AtlasUI exposes through its ISerializable contract. -->
+        <dependency>
+            <groupId>org.json</groupId>
+            <artifactId>json</artifactId>
+            <version>20250517</version>
+        </dependency>
+
+        <!-- Widget and theming framework installed from ../AtlasUI. -->
+        <dependency>
+            <groupId>com.atlasui</groupId>
+            <artifactId>AtlasUI</artifactId>
+            <version>0.1.0-SNAPSHOT</version>
+        </dependency>
+
+        <!-- JavaFX runtime; the platform classifier (win/linux/mac) resolves from
+             the active OS profile, and AtlasUI does not ship the natives. -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>21</version>
+        </dependency>
+
+        <!-- JUnit 5 for the unit tests; the aggregator artifact pulls in the
+             api, params and engine modules so surefire finds them. -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.11.4</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <!-- Pinned so the build does not inherit whatever plugin version the
+                     local Maven bundles; the release is set in properties above. -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.15.0</version>
+            </plugin>
+            <plugin>
+                <!-- Pinned as well; current versions are needed for the JUnit 5
+                     platform, which older defaults miss (running zero tests). -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.4</version>
+            </plugin>
+            <plugin>
+                <!-- Packages the app with an executable manifest. mainClass comes
+                     from the shared property above; addClasspath plus the lib/
+                     prefix writes Class-Path entries relative to the JAR itself,
+                     so they resolve only because maven-dependency-plugin fills
+                     target/lib in the same phase. java -jar then needs no -cp. -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.4.2</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>${exec.mainClass}</mainClass>
+                            <addClasspath>true</addClasspath>
+                            <classpathPrefix>lib/</classpathPrefix>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+            <plugin>
+                <!-- Fills target/lib during package so the Class-Path written into
+                     the JAR manifest actually resolves beside it. A package-phase
+                     execution is enough because the manifest only names the jars;
+                     includeScope=runtime is what the running app needs and keeps the
+                     test-scoped JUnit jars out. outputDirectory must stay in sync
+                     with the classpathPrefix above. -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.7.0</version>
+                <executions>
+                    <execution>
+                        <id>copy-runtime-dependencies</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>copy-dependencies</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/lib</outputDirectory>
+                            <includeScope>runtime</includeScope>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <!-- mvn exec:java runs the app from the runtime classpath using the
+                     same shared mainClass as the packaged JAR, so both launch paths
+                     agree. Main only delegates to AppLauncher, which calls
+                     Application.launch from outside an Application subclass to
+                     avoid the JDK's classpath-launch rejection. -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
+                <configuration>
+                    <mainClass>${exec.mainClass}</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 
 </project>
