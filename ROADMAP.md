@@ -7,22 +7,11 @@ Pending Plan = missing, not yet discussed.
 
 - [x] **Project scaffolding** — Maven Java 26 skeleton (`pom.xml`, `org.foldercacher.Main` hello-world), `.gitignore`, IntelliJ metadata, and `opencode.json` permissions for `../AtlasUI` and `mvn` (`cae3e51`)
 - [x] **Project docs** — `AGENTS.md`, `ROADMAP.md`, and an ignore rule for `.idea/vcs.xml` (`8131702`)
-
-### Implemented, awaiting commit
-
-- [ ] **Config model** — `FolderConfig`/`CacheConfig` parse and write the `Dir`/`CachePercent`/`Threads`/`ExcludeDir` array schema with strict types and absolute-path validation.
-- [ ] **Config persistence** — `ConfigStore` loads and atomically saves `config.json` under the per-user application-data directory resolved by `AppPaths`.
-- [ ] **Directory enumeration** — `FileEnumerator` walks each `Dir` with `walkFileTree`, prunes excluded sub-trees and records visit failures.
-- [ ] **Streaming reader** — `FileStreamer` reads a capped prefix through `InputStream` with a thread-local 1 MiB buffer, never a whole-file read.
-- [ ] **Percent cap** — `CalculateBytesToRead` maps `CachePercent` to a per-file byte budget, rounded up so non-empty files are touched.
-- [ ] **Worker pool and cancellation** — `CacheEngine`/`CacheRun` process directories sequentially with a bounded pool of `GetEffectiveThreads()` workers, cooperative cancellation and a 5 second drain grace period.
-- [ ] **Progress reporting** — `ICacheProgressListener` publishes consistent `CacheProgress` snapshots plus per-file failures and `FolderResult`/`CacheSummary` outcomes.
-- [ ] **Backend tests** — 49 JUnit 5 tests covering config round-trips, validation, exclusion pruning, percentage math, streaming caps, engine runs and UI formatting.
-- [ ] **AtlasUI and JavaFX dependency** — `com.atlasui:AtlasUI:0.1.0-SNAPSHOT` plus `org.openjfx:javafx-controls:21` (which pulls base/graphics/natives) and an `exec-maven-plugin` entry for `mvn exec:java`.
-- [ ] **JavaFX entry point** — `AppLauncher`/`FolderCacherApp` open a themed window; `Main` delegates to the launcher.
-- [ ] **Settings UI** — `MainView` lists directories; `FolderEditor` edits `Dir`, `CachePercent`, `Threads` and `ExcludeDir` in place and saves through `ConfigStore`, refusing to overwrite an unreadable file.
-- [ ] **Run view** — start/cancel buttons, palette-driven progress bar, status line and first-failure reporting.
-- [ ] **Listener marshalling and throttling** — engine callbacks are posted with `Platform.runLater`, progress/failure posts are time-throttled, and a run generation drops late callbacks from cancelled runs.
+- [x] **Config model and persistence** — `FolderConfig`/`CacheConfig` read and write the `Dir`/`CachePercent`/`Threads`/`ExcludeDir` array schema with strict types and absolute-path validation; `ConfigStore` loads and atomically saves `config.json` under the per-user application-data directory from `AppPaths` (`cac85b8`)
+- [x] **Directory enumeration and streaming** — `FileEnumerator` prunes excluded sub-trees and records visit failures; `FileStreamer` reads a capped prefix through `InputStream` with a thread-local 1 MiB buffer; `CalculateBytesToRead` rounds the percentage up so non-empty files are touched (`cac85b8`)
+- [x] **Caching engine** — `CacheEngine`/`CacheRun` process directories sequentially with a bounded pool of `GetEffectiveThreads()` workers, cooperative cancellation with a 5 second drain grace period, and `ICacheProgressListener` snapshots plus `FolderResult`/`CacheSummary` outcomes (`cac85b8`)
+- [x] **AtlasUI desktop front end** — `AppLauncher`/`FolderCacherApp` open a themed window; `MainView` lists directories with start/cancel controls, palette-driven progress bar and first-failure reporting; `FolderEditor` edits settings in place and `ConfigStore` refuses to overwrite an unreadable file; engine callbacks are marshalled with `Platform.runLater`, time-throttled and tagged with a run generation (`cac85b8`)
+- [x] **Dependencies and tests** — `com.atlasui:AtlasUI:0.1.0-SNAPSHOT`, `org.openjfx:javafx-controls:21`, `org.json` and JUnit 5 with exec/jar/dependency plugin wiring, plus 49 JUnit 5 tests covering config round-trips, validation, exclusion pruning, percentage math, streaming caps, engine runs and UI formatting (`cac85b8`)
 
 ## Pending Plan
 
