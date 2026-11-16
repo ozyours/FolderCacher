@@ -54,8 +54,10 @@ import java.util.concurrent.atomic.AtomicLong;
  * Main window content: directory list on the left, editor on the right and run
  * controls with progress along the bottom. It owns the configuration, saves it
  * through {@link ConfigStore}, and bridges {@link CacheEngine} callbacks onto
- * the FX thread. Every callback is tagged with a run generation so late events
- * from a cancelled run cannot overwrite a newer run's state.
+ * the FX thread. Saving always persists the whole configuration, but a run
+ * caches only the entry highlighted in the list. Every callback is tagged with
+ * a run generation so late events from a cancelled run cannot overwrite a
+ * newer run's state.
  */
 public final class MainView extends BorderPane implements IThemeChangeEvent
 {
@@ -95,6 +97,9 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 	 */
 	private final ObservableList<FolderConfig> Folders = FXCollections.observableArrayList();
 
+	/**
+	 * List of configured entries; the highlighted row is the one a run caches.
+	 */
 	private final AListView<FolderConfig> FolderList = new AListView<>(Folders);
 	/**
 	 * Settings form for the selected entry; it reports changes via {@link #OnEditorChanged}.
@@ -291,6 +296,9 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 
 	/**
 	 * Footer: errors, progress, status and run controls.
+	 *
+	 * <p>Start begins disabled: it needs a selected row and no active run, both
+	 * of which only {@link #ShowFolder} and {@link #SetRunning} can supply.
 	 */
 	private Node BuildFooter()
 	{
@@ -298,6 +306,7 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 		StartButton.setOnAction(event -> StartRun());
 		CancelButton.setOnAction(event -> CancelRun());
 		CancelButton.setDisable(true);
+		StartButton.setDisable(true);
 
 		ErrorText.wrappingWidthProperty().bind(Bindings.max(widthProperty().subtract(48), 100.0));
 		StatusText.wrappingWidthProperty().bind(Bindings.max(widthProperty().subtract(48), 100.0));
@@ -383,7 +392,9 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 	}
 
 	/**
-	 * Shows the selected entry in the editor.
+	 * Shows the selected entry in the editor and re-evaluates the row-dependent
+	 * controls: with nothing selected, Remove and Start stay disabled so neither
+	 * can act on a stale or missing entry.
 	 */
 	private void ShowFolder(FolderConfig Folder)
 	{
@@ -392,6 +403,7 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 		Editor.Commit();
 		Editor.SetFolder(Folder);
 		RemoveButton.setDisable(Folder == null || ActiveRun != null);
+		StartButton.setDisable(Folder == null || ActiveRun != null);
 	}
 
 	/**
@@ -459,13 +471,16 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 	}
 
 	/**
-	 * Saves the current entries, snapshots them and starts a caching run.
+	 * Saves the current entries and starts a caching run for the highlighted
+	 * directory only.
 	 *
-	 * <p>The run works on a deep copy, so editing the form mid-run cannot change
-	 * its settings. Starting increments {@link #RunGeneration}, which makes every
-	 * callback from a previous run a no-op. If the settings cannot be saved
-	 * because the config file is unreadable, the run still starts — refusing to
-	 * cache would be worse than not persisting — and the footer says so.
+	 * <p>The run works on a deep copy of that one entry, so editing the form
+	 * mid-run cannot change its settings. A run needs a highlighted row and a
+	 * valid form; without either it reports the reason and stays idle. Starting
+	 * increments {@link #RunGeneration}, which makes every callback from a
+	 * previous run a no-op. If the settings cannot be saved because the config
+	 * file is unreadable, the run still starts — refusing to cache would be
+	 * worse than not persisting — and the footer says so.
 	 */
 	private void StartRun()
 	{
@@ -474,9 +489,10 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 			return;
 		}
 
-		if (Folders.isEmpty())
+		FolderConfig selected = FolderList.getSelectionModel().getSelectedItem();
+		if (selected == null)
 		{
-			ShowError("Add at least one folder before starting.");
+			ShowError("Select a directory to cache.");
 			return;
 		}
 
@@ -502,14 +518,14 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 
 		Progress.SetFraction(0);
 		SetRunning(true);
-		SetStatus(saved ? "Starting…" : "Running without saving: repair the configuration file to persist settings.");
+		SetStatus(saved ? "Starting " + selected.GetDir() + "…" : "Running without saving: repair the configuration file to persist settings.");
 
 		RunGeneration++;
 		long generation = RunGeneration;
 
 		try
 		{
-			CacheRun run = Engine.Start(CreateRunConfig(), new UiListener(generation));
+			CacheRun run = Engine.Start(CreateRunConfig(selected), new UiListener(generation));
 			ActiveRun = run;
 			run.GetCompletion().whenComplete((summary, error) ->
 			{
@@ -551,16 +567,16 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 	}
 
 	/**
-	 * Builds a deep copy so edits during the run cannot change its settings.
+	 * Builds a one-entry snapshot so edits during the run cannot change its
+	 * settings.
+	 *
+	 * @param Folder Entry the run will cache.
+	 * @return A configuration holding only that directory.
 	 */
-	private CacheConfig CreateRunConfig()
+	private CacheConfig CreateRunConfig(FolderConfig Folder)
 	{
 		CacheConfig run = new CacheConfig();
-
-		for (FolderConfig folder : Folders)
-		{
-			run.AddFolder(new FolderConfig(folder.GetDir(), folder.GetCachePercent(), folder.GetThreads(), folder.GetExcludeDir()));
-		}
+		run.AddFolder(new FolderConfig(Folder.GetDir(), Folder.GetCachePercent(), Folder.GetThreads(), Folder.GetExcludeDir()));
 
 		return run;
 	}
@@ -569,6 +585,8 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 	 * Toggles every control that must stay still while a run is active. Edits
 	 * cannot reach a running pool (it works on a snapshot), so disabling is about
 	 * not letting the visible settings drift away from what the run is doing.
+	 * Start and Remove also need a selection, so they stay disabled while the
+	 * list has no row.
 	 */
 	private void SetRunning(boolean Running)
 	{
@@ -577,7 +595,7 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 		AddButton.setDisable(Running);
 		RemoveButton.setDisable(Running || selected == null);
 		SaveButton.setDisable(Running);
-		StartButton.setDisable(Running);
+		StartButton.setDisable(Running || selected == null);
 		CancelButton.setDisable(!Running);
 		FolderList.setDisable(Running);
 		Editor.SetEnabled(!Running);
@@ -639,6 +657,13 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 		}
 
 		status.append(" in ").append(Formats.Duration(Summary.Elapsed())).append(".");
+
+		// The start-time warning is overwritten by the first progress snapshot, so
+		// restate it here when the run could not persist its settings.
+		if (Dirty)
+		{
+			status.append(" Settings are not saved.");
+		}
 
 		SetStatus(status.toString());
 		ShowFirstFailure(Summary);

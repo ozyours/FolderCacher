@@ -13,12 +13,17 @@ Pending Plan = missing, not yet discussed.
 - [x] **AtlasUI desktop front end** — `AppLauncher`/`FolderCacherApp` open a themed window; `MainView` lists directories with start/cancel controls, palette-driven progress bar and first-failure reporting; `FolderEditor` edits settings in place and `ConfigStore` refuses to overwrite an unreadable file; engine callbacks are marshalled with `Platform.runLater`, time-throttled and tagged with a run generation (`cac85b8`)
 - [x] **Dependencies and tests** — `com.atlasui:AtlasUI:0.1.0-SNAPSHOT`, `org.openjfx:javafx-controls:21`, `org.json` and JUnit 5 with exec/jar/dependency plugin wiring, plus 49 JUnit 5 tests covering config round-trips, validation, exclusion pruning, percentage math, streaming caps, engine runs and UI formatting (`cac85b8`)
 
+### Implemented, awaiting commit
+
+- [ ] **Run scope** — **Start caching** caches only the highlighted directory instead of every configured entry: `MainView` passes a one-entry `CacheConfig` snapshot to `CacheEngine`, and Start stays disabled without a selection.
+
 ## Pending Plan
 
 ### Caching run
 
 - [ ] **Progress throttling in the engine** — `CacheRun` emits one snapshot per completed file; the UI drops most of them, but coalescing inside the engine would also spare non-UI listeners.
-- [ ] **Per-folder scheduling** — directories are processed strictly sequentially; decide whether independent `Dir` entries should run concurrently with a shared thread budget.
+- [ ] **Bulk runs** — the UI caches only the highlighted entry; add an explicit "Cache all" or multi-select action so several directories can run together again (the engine already accepts a multi-entry `CacheConfig`).
+- [ ] **Per-folder scheduling** — a multi-entry `CacheConfig` is processed strictly sequentially; decide whether independent `Dir` entries should run concurrently with a shared thread budget (only reachable programmatically until bulk runs return).
 - [ ] **Skip rules** — only directory excludes exist; consider file-level include/exclude patterns if caching partial trees becomes necessary.
 
 ### Configuration
@@ -41,6 +46,6 @@ Pending Plan = missing, not yet discussed.
 - AtlasUI is resolved from the local Maven repository only; a fresh clone needs `mvn install` in `../AtlasUI` first.
 - `mvn exec:java` launches JavaFX from the classpath, so the runtime prints "Unsupported JavaFX configuration: classes were loaded from unnamed module"; packaging should use the module path.
 - A blocked device read cannot be interrupted; cancellation returns after a 5 second grace period with a partial result and workers may still be draining.
-- The progress bar is per-directory: it fills to 100% when a directory completes and restarts at 0% for the next one.
+- The progress bar is per-directory: exact while a run covers one directory, but it would restart at 0% per entry if multi-entry runs return.
 - `.idea/` tracking is inconsistent (`encodings.xml`/`misc.xml` committed, the rest ignored), so IDE metadata edits churn the working tree.
 - Concurrent `ConfigStore.Save` calls target unique temp files, but there is no locking, so the last writer wins without warning.
