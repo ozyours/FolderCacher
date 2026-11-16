@@ -2,9 +2,7 @@ package org.foldercacher.ui;
 
 import com.atlasui.Type.ETextVariant;
 import com.atlasui.UI.Components.AText;
-
 import org.foldercacher.config.FolderConfig;
-
 import javafx.scene.control.ListCell;
 import javafx.scene.layout.VBox;
 
@@ -20,13 +18,19 @@ import java.nio.file.Path;
  */
 final class FolderListCell extends ListCell<FolderConfig>
 {
-	/** Container reused for every row this cell renders. */
+	/**
+	 * Container reused for every row this cell renders.
+	 */
 	private final VBox Layout = new VBox(2);
 
-	/** Folder name (last path segment). */
+	/**
+	 * Folder name (last path segment).
+	 */
 	private final AText Name = new AText("", ETextVariant.BOLD);
 
-	/** Full path and the entry's cache settings. */
+	/**
+	 * Full path and the entry's cache settings.
+	 */
 	private final AText Detail = new AText("", ETextVariant.MONO_MUTED);
 
 	/**
@@ -63,9 +67,7 @@ final class FolderListCell extends ListCell<FolderConfig>
 		Name.setText(name == null ? dir.toString() : name.toString());
 
 		StringBuilder detail = new StringBuilder();
-		detail.append(dir)
-			.append("  ·  ").append(Item.GetCachePercent()).append("%")
-			.append("  ·  ").append(threads == 0 ? "all cores" : threads + " threads");
+		detail.append(dir).append("  ·  ").append(Item.GetCachePercent()).append("%").append("  ·  ").append(threads == 0 ? "all cores" : threads + " threads");
 
 		if (excludes > 0)
 		{

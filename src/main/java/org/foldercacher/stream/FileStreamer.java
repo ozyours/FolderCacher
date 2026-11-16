@@ -22,14 +22,20 @@ import java.util.function.BooleanSupplier;
  */
 public final class FileStreamer
 {
-	/** Default read buffer: large enough to keep syscall overhead low, small
-	 * enough that a fully saturated pool stays below a few dozen MiB. */
+	/**
+	 * Default read buffer: large enough to keep syscall overhead low, small
+	 * enough that a fully saturated pool stays below a few dozen MiB.
+	 */
 	public static final int DefaultBufferSize = 1024 * 1024;
 
-	/** Size of the per-thread read buffer. */
+	/**
+	 * Size of the per-thread read buffer.
+	 */
 	private final int BufferSize;
 
-	/** Lazily allocated buffer, one per worker thread that streams files. */
+	/**
+	 * Lazily allocated buffer, one per worker thread that streams files.
+	 */
 	private final ThreadLocal<byte[]> Buffers;
 
 	/**

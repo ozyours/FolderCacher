@@ -16,7 +16,8 @@ import org.foldercacher.config.FolderConfig;
  * @param BytesRead       Bytes pulled from disk so far.
  * @param BytesPlanned    Total bytes the run intends to read for this directory.
  */
-public record CacheProgress(FolderConfig Folder, int FilesDiscovered, int FilesCompleted, int FilesFailed, long BytesRead, long BytesPlanned)
+public record CacheProgress(FolderConfig Folder, int FilesDiscovered, int FilesCompleted, int FilesFailed,
+                            long BytesRead, long BytesPlanned)
 {
 	/**
 	 * Returns overall completion as a fraction.

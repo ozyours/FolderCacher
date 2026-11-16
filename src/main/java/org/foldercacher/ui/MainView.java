@@ -13,7 +13,6 @@ import com.atlasui.UI.Components.AComboBox;
 import com.atlasui.UI.Components.AListView;
 import com.atlasui.UI.Components.ASplitPane;
 import com.atlasui.UI.Components.AText;
-
 import org.foldercacher.config.CacheConfig;
 import org.foldercacher.config.ConfigException;
 import org.foldercacher.config.ConfigStore;
@@ -25,7 +24,6 @@ import org.foldercacher.engine.CacheSummary;
 import org.foldercacher.engine.FolderResult;
 import org.foldercacher.engine.ICacheProgressListener;
 import org.foldercacher.fs.FileFailure;
-
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.collections.FXCollections;
@@ -61,30 +59,46 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public final class MainView extends BorderPane implements IThemeChangeEvent
 {
-	/** Minimum gap between progress repaints, so huge directories do not flood the FX queue. */
+	/**
+	 * Minimum gap between progress repaints, so huge directories do not flood the FX queue.
+	 */
 	private static final long ProgressThrottleNanos = 100_000_000L;
 
-	/** Minimum gap between failure repaints, so thousands of failures do not flood the queue. */
+	/**
+	 * Minimum gap between failure repaints, so thousands of failures do not flood the queue.
+	 */
 	private static final long FailureThrottleNanos = 250_000_000L;
 
-	/** Cached palettes; switching themes never allocates a new palette. */
+	/**
+	 * Cached palettes; switching themes never allocates a new palette.
+	 */
 	private static final LightTheme LightPalette = new LightTheme();
 	private static final DarkTheme DarkPalette = new DarkTheme();
 
-	/** Persistence for the configuration shown here. */
+	/**
+	 * Persistence for the configuration shown here.
+	 */
 	private final ConfigStore Store;
 
-	/** Mutable configuration shared with the list and editor. */
+	/**
+	 * Mutable configuration shared with the list and editor.
+	 */
 	private final CacheConfig Config;
 
-	/** Backend used to start caching runs. */
+	/**
+	 * Backend used to start caching runs.
+	 */
 	private final CacheEngine Engine = new CacheEngine();
 
-	/** Entries shown in the list; the same instances live in {@link #Config}. */
+	/**
+	 * Entries shown in the list; the same instances live in {@link #Config}.
+	 */
 	private final ObservableList<FolderConfig> Folders = FXCollections.observableArrayList();
 
 	private final AListView<FolderConfig> FolderList = new AListView<>(Folders);
-	/** Settings form for the selected entry; it reports changes via {@link #OnEditorChanged}. */
+	/**
+	 * Settings form for the selected entry; it reports changes via {@link #OnEditorChanged}.
+	 */
 	private final FolderEditor Editor = new FolderEditor(this::OnEditorChanged);
 	private final AButton AddButton = new AButton("Add folder…");
 	private final AButton RemoveButton = new AButton("Remove", EButtonVariant.DANGER);
@@ -98,22 +112,34 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 	private final VBox LeftPanel = new VBox(10);
 	private final VBox RightPanel = new VBox(10);
 
-	/** Timestamp of the last accepted progress snapshot, in {@link System#nanoTime()} units. */
+	/**
+	 * Timestamp of the last accepted progress snapshot, in {@link System#nanoTime()} units.
+	 */
 	private final AtomicLong LastProgressNanos = new AtomicLong();
 
-	/** Timestamp of the last accepted failure message, in {@link System#nanoTime()} units. */
+	/**
+	 * Timestamp of the last accepted failure message, in {@link System#nanoTime()} units.
+	 */
 	private final AtomicLong LastFailureNanos = new AtomicLong();
 
-	/** True when the previous config file could not be parsed, so saving would destroy it. */
+	/**
+	 * True when the previous config file could not be parsed, so saving would destroy it.
+	 */
 	private boolean LoadFailed;
 
-	/** True when the in-memory configuration differs from the saved file. */
+	/**
+	 * True when the in-memory configuration differs from the saved file.
+	 */
 	private boolean Dirty;
 
-	/** Increments per run so late callbacks from older runs can be ignored. */
+	/**
+	 * Increments per run so late callbacks from older runs can be ignored.
+	 */
 	private long RunGeneration;
 
-	/** Non-null while a caching run is in flight. */
+	/**
+	 * Non-null while a caching run is in flight.
+	 */
 	private CacheRun ActiveRun;
 
 	/**
@@ -144,8 +170,7 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 		setBottom(BuildFooter());
 
 		FolderList.setCellFactory(list -> new FolderListCell());
-		FolderList.getSelectionModel().selectedItemProperty().addListener(
-			(observable, oldValue, newValue) -> ShowFolder(newValue));
+		FolderList.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> ShowFolder(newValue));
 
 		if (!Folders.isEmpty())
 		{
@@ -185,9 +210,7 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 		Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
 		alert.setTitle("Unsaved changes");
 		alert.setHeaderText(Editor.IsValid() ? "Discard unsaved settings?" : "Discard invalid settings?");
-		alert.setContentText(Editor.IsValid()
-			? "Your directory changes have not been saved."
-			: "Some fields hold invalid values that will not be saved.");
+		alert.setContentText(Editor.IsValid() ? "Your directory changes have not been saved." : "Some fields hold invalid values that will not be saved.");
 		ThemeManager.Instance.ApplyThemeToDialog(alert);
 
 		Window owner = GetWindow();
@@ -217,7 +240,9 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 		ThemeManager.Instance.RemoveIThemeChangeEvent(this);
 	}
 
-	/** Header: title, subtitle and palette switch. */
+	/**
+	 * Header: title, subtitle and palette switch.
+	 */
 	private Node BuildHeader()
 	{
 		AText title = new AText("FolderCacher", ETextVariant.TITLE);
@@ -236,7 +261,9 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 		return header;
 	}
 
-	/** Split body: directory list and settings editor. */
+	/**
+	 * Split body: directory list and settings editor.
+	 */
 	private Node BuildBody()
 	{
 		AText listTitle = new AText("Directories", ETextVariant.BOLD);
@@ -262,7 +289,9 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 		return split;
 	}
 
-	/** Footer: errors, progress, status and run controls. */
+	/**
+	 * Footer: errors, progress, status and run controls.
+	 */
 	private Node BuildFooter()
 	{
 		SaveButton.setOnAction(event -> SaveSettings(false));
@@ -282,7 +311,9 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 		return footer;
 	}
 
-	/** Adds a folder through the native directory chooser. */
+	/**
+	 * Adds a folder through the native directory chooser.
+	 */
 	private void AddFolder()
 	{
 		if (ActiveRun != null)
@@ -333,7 +364,9 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 		}
 	}
 
-	/** Removes the selected folder. */
+	/**
+	 * Removes the selected folder.
+	 */
 	private void RemoveFolder()
 	{
 		FolderConfig selected = FolderList.getSelectionModel().getSelectedItem();
@@ -349,7 +382,9 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 		SetStatus("Removed " + selected.GetDir() + ". Save settings to persist it.");
 	}
 
-	/** Shows the selected entry in the editor. */
+	/**
+	 * Shows the selected entry in the editor.
+	 */
 	private void ShowFolder(FolderConfig Folder)
 	{
 		// Commit against the entry that is still bound, so text typed into a field
@@ -359,7 +394,9 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 		RemoveButton.setDisable(Folder == null || ActiveRun != null);
 	}
 
-	/** Refreshes the list after the editor changed a model value. */
+	/**
+	 * Refreshes the list after the editor changed a model value.
+	 */
 	private void OnEditorChanged(FolderConfig Folder)
 	{
 		FolderList.refresh();
@@ -513,7 +550,9 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 		SetStatus("Cancelling…");
 	}
 
-	/** Builds a deep copy so edits during the run cannot change its settings. */
+	/**
+	 * Builds a deep copy so edits during the run cannot change its settings.
+	 */
 	private CacheConfig CreateRunConfig()
 	{
 		CacheConfig run = new CacheConfig();
@@ -544,20 +583,26 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 		Editor.SetEnabled(!Running);
 	}
 
-	/** Switches the AtlasUI palette. */
+	/**
+	 * Switches the AtlasUI palette.
+	 */
 	private void ApplyTheme(String Theme)
 	{
 		ThemeManager.Instance.SetActivePalette("Dark".equals(Theme) ? DarkPalette : LightPalette);
 	}
 
-	/** Applies the palette-driven backgrounds owned by this view. */
+	/**
+	 * Applies the palette-driven backgrounds owned by this view.
+	 */
 	@Override
 	public void Event(ColorPalette Palette)
 	{
 		ApplyPalette(Palette);
 	}
 
-	/** Sets the window and panel backgrounds from the palette. */
+	/**
+	 * Sets the window and panel backgrounds from the palette.
+	 */
 	private void ApplyPalette(ColorPalette Palette)
 	{
 		Map<String, ThemeColor> lookup = Palette.GetColorLookup();
@@ -586,9 +631,7 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 		}
 
 		StringBuilder status = new StringBuilder(Summary.Cancelled() ? "Cancelled" : "Finished");
-		status.append(": ")
-			.append(Summary.GetFilesCompleted()).append(" files, ")
-			.append(Formats.Bytes(Summary.GetBytesRead())).append(" read");
+		status.append(": ").append(Summary.GetFilesCompleted()).append(" files, ").append(Formats.Bytes(Summary.GetBytesRead())).append(" read");
 
 		if (Summary.GetFilesFailed() > 0)
 		{
@@ -601,7 +644,9 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 		ShowFirstFailure(Summary);
 	}
 
-	/** Handles a run that crashed before reporting a summary. */
+	/**
+	 * Handles a run that crashed before reporting a summary.
+	 */
 	private void AbortRun(Throwable Error)
 	{
 		ActiveRun = null;
@@ -615,7 +660,9 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 		SetStatus("Caching run failed.");
 	}
 
-	/** Surfaces the first failure of the run, if any. */
+	/**
+	 * Surfaces the first failure of the run, if any.
+	 */
 	private void ShowFirstFailure(CacheSummary Summary)
 	{
 		for (FolderResult folder : Summary.Folders())
@@ -630,25 +677,33 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 		ClearError();
 	}
 
-	/** Replaces the footer status line. */
+	/**
+	 * Replaces the footer status line.
+	 */
 	private void SetStatus(String Message)
 	{
 		StatusText.setText(Message == null ? "" : Message);
 	}
 
-	/** Shows a footer error line. */
+	/**
+	 * Shows a footer error line.
+	 */
 	private void ShowError(String Message)
 	{
 		ErrorText.setText(Message == null ? "" : Message);
 	}
 
-	/** Clears the footer error line. */
+	/**
+	 * Clears the footer error line.
+	 */
 	private void ClearError()
 	{
 		ErrorText.setText("");
 	}
 
-	/** Returns the first configured directory that still exists, for chooser anchoring. */
+	/**
+	 * Returns the first configured directory that still exists, for chooser anchoring.
+	 */
 	private Path InitialDirectory()
 	{
 		for (FolderConfig folder : Folders)
@@ -672,13 +727,17 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 		return null;
 	}
 
-	/** Returns the owning window, or null before the stage is attached. */
+	/**
+	 * Returns the owning window, or null before the stage is attached.
+	 */
 	private Window GetWindow()
 	{
 		return getScene() == null ? null : getScene().getWindow();
 	}
 
-	/** Compares two directory texts through the platform's path semantics. */
+	/**
+	 * Compares two directory texts through the platform's path semantics.
+	 */
 	private static boolean SamePath(String Text, Path Other)
 	{
 		try
@@ -691,10 +750,14 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 		}
 	}
 
-	/** Marshalled engine callbacks; one instance per run generation. */
+	/**
+	 * Marshalled engine callbacks; one instance per run generation.
+	 */
 	private final class UiListener implements ICacheProgressListener
 	{
-		/** Run generation that owns this listener. */
+		/**
+		 * Run generation that owns this listener.
+		 */
 		private final long Generation;
 
 		private UiListener(long Generation)
@@ -702,7 +765,9 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 			this.Generation = Generation;
 		}
 
-		/** Shows the directory that is being scanned. */
+		/**
+		 * Shows the directory that is being scanned.
+		 */
 		@Override
 		public void OnFolderStarted(FolderConfig Folder)
 		{
@@ -717,7 +782,9 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 			});
 		}
 
-		/** Throttles progress snapshots before touching the FX thread. */
+		/**
+		 * Throttles progress snapshots before touching the FX thread.
+		 */
 		@Override
 		public void OnProgress(CacheProgress Current)
 		{
@@ -744,14 +811,13 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 					return;
 				}
 
-				SetStatus(Formats.Plural(snapshot.FilesDiscovered(), "file") + " · "
-					+ Formats.Bytes(snapshot.BytesRead()) + " of " + Formats.Bytes(snapshot.BytesPlanned()) + " · "
-					+ String.format(Locale.ROOT, "%.0f%%", snapshot.GetPercentComplete())
-					+ (snapshot.FilesFailed() > 0 ? " · " + snapshot.FilesFailed() + " failed" : ""));
+				SetStatus(Formats.Plural(snapshot.FilesDiscovered(), "file") + " · " + Formats.Bytes(snapshot.BytesRead()) + " of " + Formats.Bytes(snapshot.BytesPlanned()) + " · " + String.format(Locale.ROOT, "%.0f%%", snapshot.GetPercentComplete()) + (snapshot.FilesFailed() > 0 ? " · " + snapshot.FilesFailed() + " failed" : ""));
 			});
 		}
 
-		/** Keeps the latest failure visible without flooding the FX queue. */
+		/**
+		 * Keeps the latest failure visible without flooding the FX queue.
+		 */
 		@Override
 		public void OnFileFailed(FolderConfig Folder, Path File, Exception Error)
 		{
@@ -772,7 +838,9 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 			PostIfCurrent(() -> ShowError(File + ": " + message));
 		}
 
-		/** Marks the directory complete in the bar unless it was cancelled. */
+		/**
+		 * Marks the directory complete in the bar unless it was cancelled.
+		 */
 		@Override
 		public void OnFolderCompleted(FolderConfig Folder, FolderResult Result)
 		{
@@ -785,14 +853,18 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 			});
 		}
 
-		/** Restores the controls and reports the summary. */
+		/**
+		 * Restores the controls and reports the summary.
+		 */
 		@Override
 		public void OnRunCompleted(CacheSummary Summary)
 		{
 			PostIfCurrent(() -> FinishRun(Summary));
 		}
 
-		/** Posts a callback only while this run generation is still current. */
+		/**
+		 * Posts a callback only while this run generation is still current.
+		 */
 		private void PostIfCurrent(Runnable Action)
 		{
 			Post(() ->
@@ -805,7 +877,9 @@ public final class MainView extends BorderPane implements IThemeChangeEvent
 		}
 	}
 
-	/** Runs a UI task on the FX thread, tolerating a toolkit that already exited. */
+	/**
+	 * Runs a UI task on the FX thread, tolerating a toolkit that already exited.
+	 */
 	private static void Post(Runnable Action)
 	{
 		try

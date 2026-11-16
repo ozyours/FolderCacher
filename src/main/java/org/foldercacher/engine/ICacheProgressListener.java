@@ -15,7 +15,9 @@ import org.foldercacher.config.FolderConfig;
  */
 public interface ICacheProgressListener
 {
-	/** No-op listener for callers that want to run without reporting progress. */
+	/**
+	 * No-op listener for callers that want to run without reporting progress.
+	 */
 	ICacheProgressListener None = new ICacheProgressListener()
 	{
 	};

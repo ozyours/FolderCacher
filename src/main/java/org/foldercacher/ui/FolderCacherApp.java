@@ -1,10 +1,8 @@
 package org.foldercacher.ui;
 
 import com.atlasui.Theme.ThemeManager;
-
 import org.foldercacher.config.CacheConfig;
 import org.foldercacher.config.ConfigStore;
-
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;

@@ -21,10 +21,14 @@ import org.json.JSONException;
  */
 public final class ConfigStore
 {
-	/** Suffix appended to the target file while writing the replacement. */
+	/**
+	 * Suffix appended to the target file while writing the replacement.
+	 */
 	private static final String TempSuffix = ".tmp";
 
-	/** File that this store reads and writes. */
+	/**
+	 * File that this store reads and writes.
+	 */
 	private final Path ConfigFile;
 
 	/**
@@ -137,8 +141,7 @@ public final class ConfigStore
 			}
 
 			temp = Files.createTempFile(parent, ConfigFile.getFileName().toString(), TempSuffix);
-			Files.writeString(temp, text, StandardCharsets.UTF_8,
-				StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE);
+			Files.writeString(temp, text, StandardCharsets.UTF_8, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE);
 
 			try
 			{

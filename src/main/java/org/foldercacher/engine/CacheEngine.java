@@ -21,10 +21,14 @@ import org.foldercacher.stream.FileStreamer;
  */
 public final class CacheEngine
 {
-	/** Directory walker handed to every run; stateless and safe to reuse. */
+	/**
+	 * Directory walker handed to every run; stateless and safe to reuse.
+	 */
 	private final FileEnumerator Enumerator;
 
-	/** File reader handed to every run; its buffer is per-thread, not per-run. */
+	/**
+	 * File reader handed to every run; its buffer is per-thread, not per-run.
+	 */
 	private final FileStreamer Streamer;
 
 	/**

@@ -129,22 +129,34 @@ public final class FileEnumerator
 	 */
 	private static final class Visitor extends SimpleFileVisitor<Path>
 	{
-		/** Regular files accepted by the walk. */
+		/**
+		 * Regular files accepted by the walk.
+		 */
 		private final List<FileEntry> Files = new ArrayList<>();
 
-		/** Directories and files that could not be visited. */
+		/**
+		 * Directories and files that could not be visited.
+		 */
 		private final List<FileFailure> Failures = new ArrayList<>();
 
-		/** Normalized excluded directories. */
+		/**
+		 * Normalized excluded directories.
+		 */
 		private final List<Path> Excludes;
 
-		/** Run-level cancellation flag. */
+		/**
+		 * Run-level cancellation flag.
+		 */
 		private final BooleanSupplier CancelledSupplier;
 
-		/** Root of the current walk, never pruned by its own exclude list. */
+		/**
+		 * Root of the current walk, never pruned by its own exclude list.
+		 */
 		private final Path Root;
 
-		/** Set when the walk stopped because the run was cancelled. */
+		/**
+		 * Set when the walk stopped because the run was cancelled.
+		 */
 		private boolean Cancelled;
 
 		private Visitor(Path Root, List<Path> Excludes, BooleanSupplier CancelledSupplier)

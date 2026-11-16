@@ -28,40 +28,64 @@ import org.json.JSONObject;
  */
 public final class FolderConfig
 {
-	/** JSON key for the base directory. */
+	/**
+	 * JSON key for the base directory.
+	 */
 	public static final String KeyDir = "Dir";
 
-	/** JSON key for the percentage of each file that gets streamed. */
+	/**
+	 * JSON key for the percentage of each file that gets streamed.
+	 */
 	public static final String KeyCachePercent = "CachePercent";
 
-	/** JSON key for the worker thread count. */
+	/**
+	 * JSON key for the worker thread count.
+	 */
 	public static final String KeyThreads = "Threads";
 
-	/** JSON key for the list of excluded sub-directories. */
+	/**
+	 * JSON key for the list of excluded sub-directories.
+	 */
 	public static final String KeyExcludeDir = "ExcludeDir";
 
-	/** Percentage used when the key is absent: stream whole files. */
+	/**
+	 * Percentage used when the key is absent: stream whole files.
+	 */
 	public static final int DefaultCachePercent = 100;
 
-	/** Thread count used when the key is absent: let the engine pick. */
+	/**
+	 * Thread count used when the key is absent: let the engine pick.
+	 */
 	public static final int DefaultThreads = 0;
 
-	/** Smallest accepted thread count (0 means "use the CPU count"). */
+	/**
+	 * Smallest accepted thread count (0 means "use the CPU count").
+	 */
 	public static final int MinThreads = 0;
 
-	/** Largest accepted thread count; bounds the worker pool and queue math. */
+	/**
+	 * Largest accepted thread count; bounds the worker pool and queue math.
+	 */
 	public static final int MaxThreads = 512;
 
-	/** Base directory whose files should be warmed into the OS cache. */
+	/**
+	 * Base directory whose files should be warmed into the OS cache.
+	 */
 	private String Dir;
 
-	/** Percentage of every file to read, in the range 0..100. */
+	/**
+	 * Percentage of every file to read, in the range 0..100.
+	 */
 	private int CachePercent = DefaultCachePercent;
 
-	/** Requested worker count; 0 delegates to the available processor count. */
+	/**
+	 * Requested worker count; 0 delegates to the available processor count.
+	 */
 	private int Threads = DefaultThreads;
 
-	/** Absolute paths of sub-directories that must not be enumerated. */
+	/**
+	 * Absolute paths of sub-directories that must not be enumerated.
+	 */
 	private final List<String> ExcludeDir = new ArrayList<>();
 
 	/**
@@ -262,7 +286,7 @@ public final class FolderConfig
 	 *
 	 * @return A new JSON object holding this entry's fields.
 	 * @throws IllegalStateException If no directory has been set, because the
-	 * schema requires an absolute {@code Dir}.
+	 *                               schema requires an absolute {@code Dir}.
 	 */
 	public JSONObject ToJson()
 	{

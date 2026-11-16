@@ -13,7 +13,9 @@ import org.json.JSONObject;
  */
 public final class CacheConfig
 {
-	/** Configured directories, in the order they are cached. */
+	/**
+	 * Configured directories, in the order they are cached.
+	 */
 	private final List<FolderConfig> Folders = new ArrayList<>();
 
 	/**

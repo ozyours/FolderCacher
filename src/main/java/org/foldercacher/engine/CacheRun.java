@@ -42,46 +42,74 @@ import org.foldercacher.stream.StreamOutcome;
  */
 public final class CacheRun
 {
-	/** How long the run thread waits between termination checks. */
+	/**
+	 * How long the run thread waits between termination checks.
+	 */
 	private static final long TerminationPollMillis = 200;
 
-	/** Maximum wait for workers after cancellation, covering stuck reads. */
+	/**
+	 * Maximum wait for workers after cancellation, covering stuck reads.
+	 */
 	private static final long CancellationGraceNanos = TimeUnit.SECONDS.toNanos(5);
 
-	/** Minimum queue depth; keeps submission from blocking on small directories. */
+	/**
+	 * Minimum queue depth; keeps submission from blocking on small directories.
+	 */
 	private static final int MinimumQueueCapacity = 64;
 
-	/** Bounded queue depth per worker, providing backpressure during submission. */
+	/**
+	 * Bounded queue depth per worker, providing backpressure during submission.
+	 */
 	private static final int QueueCapacityPerThread = 32;
 
-	/** Directories to process, read once when the run starts. */
+	/**
+	 * Directories to process, read once when the run starts.
+	 */
 	private final CacheConfig Config;
 
-	/** Progress sink; never null because {@link CacheEngine} substitutes {@code None}. */
+	/**
+	 * Progress sink; never null because {@link CacheEngine} substitutes {@code None}.
+	 */
 	private final ICacheProgressListener Listener;
 
-	/** Walker shared across directories; instances hold no per-run state. */
+	/**
+	 * Walker shared across directories; instances hold no per-run state.
+	 */
 	private final FileEnumerator Enumerator;
 
-	/** Streamer shared across directories; its read buffer is thread-local. */
+	/**
+	 * Streamer shared across directories; its read buffer is thread-local.
+	 */
 	private final FileStreamer Streamer;
 
-	/** Completed exactly once: with a summary, or exceptionally on a runner crash. */
+	/**
+	 * Completed exactly once: with a summary, or exceptionally on a runner crash.
+	 */
 	private final CompletableFuture<CacheSummary> Completion = new CompletableFuture<>();
 
-	/** Cancellation flag, polled cooperatively by the walk and the workers. */
+	/**
+	 * Cancellation flag, polled cooperatively by the walk and the workers.
+	 */
 	private final AtomicBoolean Cancelled = new AtomicBoolean();
 
-	/** Guards against starting the runner thread twice. */
+	/**
+	 * Guards against starting the runner thread twice.
+	 */
 	private final AtomicBoolean Started = new AtomicBoolean();
 
-	/** Serializes counter updates with progress snapshots so they stay consistent. */
+	/**
+	 * Serializes counter updates with progress snapshots so they stay consistent.
+	 */
 	private final Object ProgressLock = new Object();
 
-	/** Produces unique worker names across pools and directories. */
+	/**
+	 * Produces unique worker names across pools and directories.
+	 */
 	private final AtomicInteger WorkerIndex = new AtomicInteger();
 
-	/** Runner thread, created unstarted so {@link #Cancel()} can win the race. */
+	/**
+	 * Runner thread, created unstarted so {@link #Cancel()} can win the race.
+	 */
 	private final Thread Runner;
 
 	/**
@@ -89,10 +117,10 @@ public final class CacheRun
 	 * immediately; keeping the two steps apart lets a caller cancel the run
 	 * before any work begins.
 	 *
-	 * @param Config   Directories to cache.
-	 * @param Listener Progress sink.
+	 * @param Config     Directories to cache.
+	 * @param Listener   Progress sink.
 	 * @param Enumerator Directory walker.
-	 * @param Streamer File reader.
+	 * @param Streamer   File reader.
 	 */
 	CacheRun(CacheConfig Config, ICacheProgressListener Listener, FileEnumerator Enumerator, FileStreamer Streamer)
 	{
@@ -151,7 +179,7 @@ public final class CacheRun
 	 *
 	 * @return The run summary; cancelled runs still return normally.
 	 * @throws java.util.concurrent.CompletionException If the runner failed with
-	 *         an unexpected error instead of producing a summary.
+	 *                                                  an unexpected error instead of producing a summary.
 	 */
 	public CacheSummary Await()
 	{
@@ -249,8 +277,7 @@ public final class CacheRun
 
 		if (enumeration.Cancelled() || Cancelled.get())
 		{
-			return new FolderResult(Folder, discovered, 0, enumerationFailures, 0, planned, true,
-				Duration.ofNanos(System.nanoTime() - started), enumeration.Failures());
+			return new FolderResult(Folder, discovered, 0, enumerationFailures, 0, planned, true, Duration.ofNanos(System.nanoTime() - started), enumeration.Failures());
 		}
 
 		AtomicInteger completed = new AtomicInteger();
@@ -268,8 +295,7 @@ public final class CacheRun
 					break;
 				}
 
-				pool.execute(() -> StreamEntry(Folder, entry, cachePercent, discovered, planned, enumerationFailures,
-					completed, failed, bytesRead, streamFailures));
+				pool.execute(() -> StreamEntry(Folder, entry, cachePercent, discovered, planned, enumerationFailures, completed, failed, bytesRead, streamFailures));
 			}
 		}
 		finally
@@ -296,16 +322,14 @@ public final class CacheRun
 			bytesReadCount = bytesRead.get();
 		}
 
-		return new FolderResult(Folder, discovered, completedCount, failures.size(), bytesReadCount, planned,
-			Cancelled.get(), Duration.ofNanos(System.nanoTime() - started), failures);
+		return new FolderResult(Folder, discovered, completedCount, failures.size(), bytesReadCount, planned, Cancelled.get(), Duration.ofNanos(System.nanoTime() - started), failures);
 	}
 
 	/**
 	 * Streams one file and updates the shared counters. Cancelled entries exit
 	 * without touching the disk.
 	 */
-	private void StreamEntry(FolderConfig Folder, FileEntry Entry, int CachePercent, int Discovered, long Planned,
-		int EnumerationFailures, AtomicInteger Completed, AtomicInteger Failed, AtomicLong BytesRead, List<FileFailure> Failures)
+	private void StreamEntry(FolderConfig Folder, FileEntry Entry, int CachePercent, int Discovered, long Planned, int EnumerationFailures, AtomicInteger Completed, AtomicInteger Failed, AtomicLong BytesRead, List<FileFailure> Failures)
 	{
 		if (Cancelled.get())
 		{
@@ -365,8 +389,7 @@ public final class CacheRun
 			return Thread.ofPlatform().name(name).daemon(true).unstarted(runnable);
 		};
 
-		return new ThreadPoolExecutor(Threads, Threads, 0L, TimeUnit.MILLISECONDS,
-			new LinkedBlockingQueue<>(capacity), factory, new ThreadPoolExecutor.CallerRunsPolicy());
+		return new ThreadPoolExecutor(Threads, Threads, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>(capacity), factory, new ThreadPoolExecutor.CallerRunsPolicy());
 	}
 
 	/**

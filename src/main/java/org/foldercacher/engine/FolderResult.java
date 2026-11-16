@@ -23,7 +23,9 @@ import org.foldercacher.fs.FileFailure;
  * @param Elapsed         Wall-clock time spent on this directory.
  * @param Failures        Individual failures, suitable for a log or details view.
  */
-public record FolderResult(FolderConfig Folder, int FilesDiscovered, int FilesCompleted, int FilesFailed, long BytesRead, long BytesPlanned, boolean Cancelled, Duration Elapsed, List<FileFailure> Failures)
+public record FolderResult(FolderConfig Folder, int FilesDiscovered, int FilesCompleted, int FilesFailed,
+                           long BytesRead, long BytesPlanned, boolean Cancelled, Duration Elapsed,
+                           List<FileFailure> Failures)
 {
 	/**
 	 * Takes an immutable snapshot of the failure list.

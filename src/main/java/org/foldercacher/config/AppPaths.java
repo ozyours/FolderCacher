@@ -18,10 +18,14 @@ import java.util.Locale;
  */
 public final class AppPaths
 {
-	/** Directory name used under the platform's application-data root. */
+	/**
+	 * Directory name used under the platform's application-data root.
+	 */
 	private static final String AppName = "FolderCacher";
 
-	/** File name of the JSON configuration inside {@link #AppName}. */
+	/**
+	 * File name of the JSON configuration inside {@link #AppName}.
+	 */
 	private static final String ConfigFileName = "config.json";
 
 	/**

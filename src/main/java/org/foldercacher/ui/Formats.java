@@ -31,7 +31,7 @@ public final class Formats
 		}
 
 		double value = Bytes;
-		String[] units = { "KiB", "MiB", "GiB", "TiB" };
+		String[] units = {"KiB", "MiB", "GiB", "TiB"};
 		int unit = -1;
 
 		while (value >= 1024 && unit < units.length - 1)

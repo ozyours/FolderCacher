@@ -4,7 +4,6 @@ import com.atlasui.Theme.ColorPalette;
 import com.atlasui.Theme.IThemeChangeEvent;
 import com.atlasui.Theme.ThemeManager;
 import com.atlasui.Type.ThemeColor;
-
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.scene.layout.Region;
@@ -19,13 +18,19 @@ import java.util.Map;
  */
 public final class ProgressBarView extends Region implements IThemeChangeEvent
 {
-	/** Unfilled background. */
+	/**
+	 * Unfilled background.
+	 */
 	private final Region Track = new Region();
 
-	/** Filled portion, whose width is the fraction of the track. */
+	/**
+	 * Filled portion, whose width is the fraction of the track.
+	 */
 	private final Region Fill = new Region();
 
-	/** Completion in the range 0..1. */
+	/**
+	 * Completion in the range 0..1.
+	 */
 	private final DoubleProperty Fraction = new SimpleDoubleProperty(0);
 
 	/**

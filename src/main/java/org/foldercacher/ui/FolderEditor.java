@@ -5,9 +5,7 @@ import com.atlasui.UI.Components.AButton;
 import com.atlasui.UI.Components.AListView;
 import com.atlasui.UI.Components.AText;
 import com.atlasui.UI.Components.ATextField;
-
 import org.foldercacher.config.FolderConfig;
-
 import javafx.beans.binding.Bindings;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -45,41 +43,63 @@ import java.util.function.Consumer;
  */
 public final class FolderEditor extends GridPane
 {
-	/** Receives a callback whenever the model was changed by the form. */
+	/**
+	 * Receives a callback whenever the model was changed by the form.
+	 */
 	private final Consumer<FolderConfig> OnChanged;
 
-	/** Base directory text. */
+	/**
+	 * Base directory text.
+	 */
 	private final ATextField DirField = new ATextField();
 
-	/** Percentage of each file to stream (0..100). */
+	/**
+	 * Percentage of each file to stream (0..100).
+	 */
 	private final ATextField PercentField = new ATextField();
 
-	/** Worker count (0 = all processors). */
+	/**
+	 * Worker count (0 = all processors).
+	 */
 	private final ATextField ThreadsField = new ATextField();
 
-	/** Excluded sub-folders of the current entry. */
+	/**
+	 * Excluded sub-folders of the current entry.
+	 */
 	private final AListView<String> ExcludeList = new AListView<>();
 
-	/** Backing list for {@link #ExcludeList}. */
+	/**
+	 * Backing list for {@link #ExcludeList}.
+	 */
 	private final ObservableList<String> Excludes = FXCollections.observableArrayList();
 
 	private final AButton BrowseDirButton = new AButton("Browse…");
 	private final AButton AddExcludeButton = new AButton("Add excluded folder…");
 	private final AButton RemoveExcludeButton = new AButton("Remove");
 
-	/** Inline validation message. */
+	/**
+	 * Inline validation message.
+	 */
 	private final AText ErrorText = new AText("", ETextVariant.ERROR);
 
-	/** Entry under edit, or null when nothing is selected. */
+	/**
+	 * Entry under edit, or null when nothing is selected.
+	 */
 	private FolderConfig Current;
 
-	/** True while fields are being populated, to suppress commit handlers. */
+	/**
+	 * True while fields are being populated, to suppress commit handlers.
+	 */
 	private boolean Loading;
 
-	/** False while a caching run owns the model. */
+	/**
+	 * False while a caching run owns the model.
+	 */
 	private boolean Interactive = true;
 
-	/** True when the last {@link #Commit()} rejected one of the fields. */
+	/**
+	 * True when the last {@link #Commit()} rejected one of the fields.
+	 */
 	private boolean Invalid;
 
 	/**
@@ -167,8 +187,7 @@ public final class FolderEditor extends GridPane
 		RemoveExcludeButton.setOnAction(event -> RemoveExclude());
 		RemoveExcludeButton.setDisable(true);
 
-		ExcludeList.getSelectionModel().selectedItemProperty().addListener(
-			(observable, oldValue, newValue) -> RemoveExcludeButton.setDisable(!Interactive || Current == null || newValue == null));
+		ExcludeList.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> RemoveExcludeButton.setDisable(!Interactive || Current == null || newValue == null));
 
 		SetFolder(null);
 	}
@@ -243,9 +262,7 @@ public final class FolderEditor extends GridPane
 			ShowError(error);
 		}
 
-		boolean changed = !beforeDir.equals(Current.GetDir())
-			|| beforePercent != Current.GetCachePercent()
-			|| beforeThreads != Current.GetThreads();
+		boolean changed = !beforeDir.equals(Current.GetDir()) || beforePercent != Current.GetCachePercent() || beforeThreads != Current.GetThreads();
 
 		if (changed)
 		{
@@ -277,7 +294,9 @@ public final class FolderEditor extends GridPane
 		ApplyEnabled();
 	}
 
-	/** Opens a directory chooser and writes the selection into the model. */
+	/**
+	 * Opens a directory chooser and writes the selection into the model.
+	 */
 	private void BrowseDirectory()
 	{
 		if (Current == null)
@@ -302,7 +321,9 @@ public final class FolderEditor extends GridPane
 		}
 	}
 
-	/** Adds an excluded sub-folder after checking that it sits inside the base. */
+	/**
+	 * Adds an excluded sub-folder after checking that it sits inside the base.
+	 */
 	private void AddExclude()
 	{
 		if (Current == null)
@@ -450,7 +471,9 @@ public final class FolderEditor extends GridPane
 		return null;
 	}
 
-	/** Commits pending text when a field loses focus or the user presses Enter. */
+	/**
+	 * Commits pending text when a field loses focus or the user presses Enter.
+	 */
 	private void InstallCommitHandlers(ATextField Field)
 	{
 		Field.setOnAction(event -> Commit());
@@ -463,7 +486,9 @@ public final class FolderEditor extends GridPane
 		});
 	}
 
-	/** Enables controls only when both the run state and a selection allow it. */
+	/**
+	 * Enables controls only when both the run state and a selection allow it.
+	 */
 	private void ApplyEnabled()
 	{
 		boolean enabled = Interactive && Current != null;
@@ -477,31 +502,41 @@ public final class FolderEditor extends GridPane
 		RemoveExcludeButton.setDisable(!enabled || ExcludeList.getSelectionModel().getSelectedItem() == null);
 	}
 
-	/** Sends the change notification upstream. */
+	/**
+	 * Sends the change notification upstream.
+	 */
 	private void NotifyChanged()
 	{
 		OnChanged.accept(Current);
 	}
 
-	/** Shows an inline validation message. */
+	/**
+	 * Shows an inline validation message.
+	 */
 	private void ShowError(String Message)
 	{
 		ErrorText.setText(Message == null ? "" : Message);
 	}
 
-	/** Clears the inline validation message. */
+	/**
+	 * Clears the inline validation message.
+	 */
 	private void ClearError()
 	{
 		ErrorText.setText("");
 	}
 
-	/** Returns the owning window, or null before the form is attached. */
+	/**
+	 * Returns the owning window, or null before the form is attached.
+	 */
 	private Window GetWindow()
 	{
 		return getScene() == null ? null : getScene().getWindow();
 	}
 
-	/** Parses a path, returning null when the text is not usable. */
+	/**
+	 * Parses a path, returning null when the text is not usable.
+	 */
 	private static Path TryPath(String Value)
 	{
 		try
