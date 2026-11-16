@@ -12,10 +12,8 @@ Pending Plan = missing, not yet discussed.
 - [x] **Caching engine** — `CacheEngine`/`CacheRun` process directories sequentially with a bounded pool of `GetEffectiveThreads()` workers, cooperative cancellation with a 5 second drain grace period, and `ICacheProgressListener` snapshots plus `FolderResult`/`CacheSummary` outcomes (`cac85b8`)
 - [x] **AtlasUI desktop front end** — `AppLauncher`/`FolderCacherApp` open a themed window; `MainView` lists directories with start/cancel controls, palette-driven progress bar and first-failure reporting; `FolderEditor` edits settings in place and `ConfigStore` refuses to overwrite an unreadable file; engine callbacks are marshalled with `Platform.runLater`, time-throttled and tagged with a run generation (`cac85b8`)
 - [x] **Dependencies and tests** — `com.atlasui:AtlasUI:0.1.0-SNAPSHOT`, `org.openjfx:javafx-controls:21`, `org.json` and JUnit 5 with exec/jar/dependency plugin wiring, plus 49 JUnit 5 tests covering config round-trips, validation, exclusion pruning, percentage math, streaming caps, engine runs and UI formatting (`cac85b8`)
-
-### Implemented, awaiting commit
-
-- [ ] **Run scope** — **Start caching** caches only the highlighted directory instead of every configured entry: `MainView` passes a one-entry `CacheConfig` snapshot to `CacheEngine`, and Start stays disabled without a selection.
+- [x] **Source reformat** — repo-wide Javadoc expansion and statement joining applied by the IDE formatter, no behavior changes (`bccbc26`)
+- [x] **Run scope** — **Start caching** caches only the highlighted directory: `MainView` requires a selection, snapshots a one-entry `CacheConfig` and keeps Start disabled without one; `FinishRun` restates a failed settings save (`a20118f`)
 
 ## Pending Plan
 
